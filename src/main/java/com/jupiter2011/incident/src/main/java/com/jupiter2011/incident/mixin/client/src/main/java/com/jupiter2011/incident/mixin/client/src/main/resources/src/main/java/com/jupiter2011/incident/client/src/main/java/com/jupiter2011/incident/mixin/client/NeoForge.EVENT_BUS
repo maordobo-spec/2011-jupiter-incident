@@ -1,0 +1,1 @@
+NeoForge.EVENT_BUS.register(new PosControlHandler());
