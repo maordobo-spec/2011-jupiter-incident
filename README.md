@@ -18,3 +18,7 @@ To launch a dedicated server:
 ```bash
 ./gradlew runServer
 ```
+
+## Blocks
+
+- `space_ship` - a placeable metal spacecraft block. It can be mined and collected as an item.
