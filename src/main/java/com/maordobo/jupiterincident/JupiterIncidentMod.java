@@ -72,6 +72,9 @@ public final class JupiterIncidentMod {
             )
     );
 
+    public static final DeferredItem<BlockItem> SPACE_SHIP_HULL_ITEM =
+            ITEMS.registerSimpleBlockItem("space_ship_hull", SPACE_SHIP_HULL);
+
     public static final DeferredItem<BlockItem> SPACE_SHIP_ITEM =
             ITEMS.registerSimpleBlockItem("space_ship", SPACE_SHIP);
 
@@ -104,6 +107,7 @@ public final class JupiterIncidentMod {
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey().equals(CreativeModeTabs.BUILDING_BLOCKS)) {
             event.accept(SPACE_SHIP_ITEM.get());
+            event.accept(SPACE_SHIP_HULL_ITEM.get());
             event.accept(SPB_ITEM.get());
         }
     }
