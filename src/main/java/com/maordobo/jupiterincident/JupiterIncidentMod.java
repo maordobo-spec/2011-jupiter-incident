@@ -21,13 +21,27 @@ public final class JupiterIncidentMod {
     public static final DeferredRegister.Items ITEMS =
             DeferredRegister.createItems(MOD_ID);
 
-    public static final DeferredBlock<Block> SPACE_SHIP = BLOCKS.registerSimpleBlock(
+    public static final DeferredBlock<Block> SPACE_SHIP_HULL = BLOCKS.register(
+            "space_ship_hull",
+            () -> new SpaceShipHullBlock(
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .strength(8.0F, 12.0F)
+                            .requiresCorrectToolForDrops()
+                            .sound(SoundType.METAL)
+            )
+    );
+
+    public static final DeferredBlock<SpaceShipBlock> SPACE_SHIP = BLOCKS.register(
             "space_ship",
-            BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.METAL)
-                    .strength(5.0F, 6.0F)
-                    .requiresCorrectToolForDrops()
-                    .sound(SoundType.METAL)
+            () -> new SpaceShipBlock(
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .strength(8.0F, 12.0F)
+                            .requiresCorrectToolForDrops()
+                            .sound(SoundType.METAL),
+                    SPACE_SHIP_HULL
+            )
     );
 
     public static final DeferredItem<BlockItem> SPACE_SHIP_ITEM =

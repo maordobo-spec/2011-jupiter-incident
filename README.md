@@ -21,4 +21,4 @@ To launch a dedicated server:
 
 ## Blocks
 
-- `space_ship` - a placeable metal spacecraft block. It can be mined and collected as an item.
+- `space_ship` - right-click to build a 12 x 12 ship and enter it. Right-click any hull block to exit. The ship is a walk-in structure; it does not fly.

@@ -1,3 +1,7 @@
 {
-  "block.jupiter_incident.space_ship": "Space Ship"
+  "block.jupiter_incident.space_ship": "Space Ship",
+  "block.jupiter_incident.space_ship_hull": "Space Ship Hull",
+  "message.jupiter_incident.space_ship.obstructed": "Clear the 12 x 12 area above the ship before entering.",
+  "message.jupiter_incident.space_ship.enter": "You entered the Space Ship. Right-click its hull to exit.",
+  "message.jupiter_incident.space_ship.exit": "You exited the Space Ship."
 }
