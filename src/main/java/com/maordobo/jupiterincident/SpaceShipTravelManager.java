@@ -65,6 +65,10 @@ public final class SpaceShipTravelManager {
         if (sourceLevel == null) {
             return;
         }
+        if (sourceLevel.getServer() != event.getServer()) {
+            clearSession();
+            return;
+        }
 
         if (getPassengers(sourceLevel, sourceShip) == 0) {
             clearSession();

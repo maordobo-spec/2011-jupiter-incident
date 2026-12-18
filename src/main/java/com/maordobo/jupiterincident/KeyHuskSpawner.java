@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.Husk;
@@ -18,10 +19,17 @@ public final class KeyHuskSpawner {
     private static final int MAX_KEY_HUSKS_PER_SHIP = 2;
     private static int scanTicks;
     private static int spawnTicks = SPAWN_INTERVAL_TICKS;
+    private static MinecraftServer trackedServer;
 
     private KeyHuskSpawner() {}
 
     public static void onServerTick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        if (trackedServer != server) {
+            trackedServer = server;
+            scanTicks = 0;
+            spawnTicks = SPAWN_INTERVAL_TICKS;
+        }
         if (++scanTicks < TICKS_PER_SCAN) {
             return;
         }
