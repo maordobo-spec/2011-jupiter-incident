@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -81,11 +82,27 @@ public final class SpaceShipBlock extends Block {
         return level.getBlockState(pos.offset(0, INTERIOR_HEIGHT + 1, 0)).is(hull.get());
     }
 
-    boolean isInside(Player player, BlockPos corePos) {
-        double x = player.getX() - (corePos.getX() + 0.5);
-        double z = player.getZ() - (corePos.getZ() + 0.5);
-        double y = player.getY() - corePos.getY();
+    boolean isInside(Entity entity, BlockPos corePos) {
+        double x = entity.getX() - (corePos.getX() + 0.5);
+        double z = entity.getZ() - (corePos.getZ() + 0.5);
+        double y = entity.getY() - corePos.getY();
         return Math.abs(x) < 5.5 && Math.abs(z) < 5.5 && y > 0.5 && y < INTERIOR_HEIGHT + 1.0;
+    }
+
+    static BlockPos findCore(Level level, BlockPos around) {
+        Block coreBlock = JupiterIncidentMod.SPACE_SHIP.get();
+        for (BlockPos candidate : BlockPos.betweenClosed(
+                around.offset(-6, -5, -6),
+                around.offset(6, 5, 6)
+        )) {
+            BlockState candidateState = level.getBlockState(candidate);
+            if (candidateState.getBlock() instanceof SpaceShipBlock core
+                    && candidateState.is(coreBlock)
+                    && core.isBuilt(level, candidate)) {
+                return candidate.immutable();
+            }
+        }
+        return null;
     }
 
     public boolean ensureStructure(Level level, BlockPos corePos) {

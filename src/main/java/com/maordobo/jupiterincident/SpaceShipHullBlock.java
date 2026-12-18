@@ -26,15 +26,11 @@ public final class SpaceShipHullBlock extends Block {
             return InteractionResult.SUCCESS;
         }
 
-        Block coreBlock = JupiterIncidentMod.SPACE_SHIP.get();
-        for (BlockPos candidate : BlockPos.betweenClosed(pos.offset(-6, -5, -6), pos.offset(6, 5, 6))) {
-            BlockState candidateState = level.getBlockState(candidate);
-            if (candidateState.getBlock() instanceof SpaceShipBlock core
-                    && candidateState.is(coreBlock)
-                    && core.isBuilt(level, candidate)) {
-                core.interactWithShip(level, candidate, player);
-                return InteractionResult.SUCCESS;
-            }
+        BlockPos corePos = SpaceShipBlock.findCore(level, pos);
+        if (corePos != null) {
+            SpaceShipBlock core = (SpaceShipBlock) level.getBlockState(corePos).getBlock();
+            core.interactWithShip(level, corePos, player);
+            return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
     }

@@ -2,6 +2,7 @@
   "block.jupiter_incident.space_ship": "Space Ship",
   "block.jupiter_incident.space_ship_hull": "Space Ship Hull",
   "block.jupiter_incident.spb": "SPB",
+  "entity.jupiter_incident.key_husk": "Key Husk",
   "message.jupiter_incident.space_ship.obstructed": "Clear the 12 x 12 area above the ship before entering.",
   "message.jupiter_incident.space_ship.enter": "You boarded the Space Ship. It launches in 20 seconds. Sneak and right-click the hull to leave.",
   "message.jupiter_incident.space_ship.exit": "You left the Space Ship.",
@@ -12,5 +13,6 @@
   "message.jupiter_incident.space_ship.launch_started": "Launch countdown started.",
   "message.jupiter_incident.space_ship.countdown": "Launching in %s...",
   "message.jupiter_incident.space_ship.arrived_space": "Welcome to SPACE.",
-  "message.jupiter_incident.space_ship.arrived_overworld": "The Space Ship returned to the Overworld."
+  "message.jupiter_incident.space_ship.arrived_overworld": "The Space Ship returned to the Overworld.",
+  "message.jupiter_incident.key_husk.spawned": "A Key Husk has appeared inside the Space Ship!"
 }
