@@ -3,6 +3,8 @@ package com.maordobo.jupiterincident;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -36,33 +38,75 @@ public final class SpaceShipBlock extends Block {
         }
 
         if (!isBuilt(level, pos)) {
-            if (!hasRoom(level, pos)) {
+            if (!ensureStructure(level, pos)) {
                 player.sendSystemMessage(Component.translatable("message.jupiter_incident.space_ship.obstructed"));
                 return InteractionResult.FAIL;
             }
-            build(level, pos);
-            player.teleportTo(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5);
-            player.sendSystemMessage(Component.translatable("message.jupiter_incident.space_ship.enter"));
-            return InteractionResult.SUCCESS;
         }
 
-        toggleEntry(level, pos, player);
+        interactWithShip(level, pos, player);
         return InteractionResult.SUCCESS;
     }
 
-    void toggleEntry(Level level, BlockPos pos, Player player) {
+    void interactWithShip(Level level, BlockPos pos, Player player) {
+        ensureInterior(level, pos);
         if (isInside(player, pos)) {
-            player.teleportTo(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + MAX_OFFSET + 0.5);
-            player.sendSystemMessage(Component.translatable("message.jupiter_incident.space_ship.exit"));
+            if (player.isShiftKeyDown()) {
+                player.teleportTo(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + MAX_OFFSET + 0.5);
+                player.sendSystemMessage(Component.translatable("message.jupiter_incident.space_ship.exit"));
+            } else if (player instanceof ServerPlayer serverPlayer) {
+                SpaceShipTravelManager.begin((ServerLevel) level, pos, serverPlayer);
+            }
+            return;
+        }
+
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return;
+        }
+        ServerLevel serverLevel = (ServerLevel) level;
+        if (!SpaceShipTravelManager.canBoard(serverLevel, pos, serverPlayer)) {
+            return;
+        }
+        if (SpaceShipTravelManager.getPassengers(serverLevel, pos) >= SpaceShipTravelManager.MAX_PASSENGERS) {
+            player.sendSystemMessage(Component.translatable("message.jupiter_incident.space_ship.full"));
             return;
         }
 
         player.teleportTo(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5);
         player.sendSystemMessage(Component.translatable("message.jupiter_incident.space_ship.enter"));
+        SpaceShipTravelManager.begin(serverLevel, pos, serverPlayer);
     }
 
     boolean isBuilt(Level level, BlockPos pos) {
         return level.getBlockState(pos.offset(0, INTERIOR_HEIGHT + 1, 0)).is(hull.get());
+    }
+
+    boolean isInside(Player player, BlockPos corePos) {
+        double x = player.getX() - (corePos.getX() + 0.5);
+        double z = player.getZ() - (corePos.getZ() + 0.5);
+        double y = player.getY() - corePos.getY();
+        return Math.abs(x) < 5.5 && Math.abs(z) < 5.5 && y > 0.5 && y < INTERIOR_HEIGHT + 1.0;
+    }
+
+    public boolean ensureStructure(Level level, BlockPos corePos) {
+        if (isBuilt(level, corePos)) {
+            ensureInterior(level, corePos);
+            return true;
+        }
+        if (!hasRoom(level, corePos)) {
+            return false;
+        }
+        if (!level.getBlockState(corePos).is(this)) {
+            level.setBlock(corePos, defaultBlockState(), 3);
+        }
+        build(level, corePos);
+        return true;
+    }
+
+    private void ensureInterior(Level level, BlockPos corePos) {
+        if (!level.getBlockState(corePos.offset(-3, INTERIOR_HEIGHT + 1, -3)).is(Blocks.SEA_LANTERN)) {
+            decorateInterior(level, corePos);
+        }
     }
 
     private boolean hasRoom(Level level, BlockPos pos) {
@@ -107,13 +151,41 @@ public final class SpaceShipBlock extends Block {
                 }
             }
         }
+
+        decorateInterior(level, corePos);
     }
 
-    private boolean isInside(Player player, BlockPos corePos) {
-        double x = player.getX() - (corePos.getX() + 0.5);
-        double z = player.getZ() - (corePos.getZ() + 0.5);
-        double y = player.getY() - corePos.getY();
-        return Math.abs(x) < 5.5 && Math.abs(z) < 5.5 && y > 0.5 && y < INTERIOR_HEIGHT + 1.0;
+    private void decorateInterior(Level level, BlockPos corePos) {
+        BlockState seatState = Blocks.POLISHED_BLACKSTONE_STAIRS.defaultBlockState();
+        BlockState consoleState = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
+        BlockState screenState = Blocks.CYAN_STAINED_GLASS.defaultBlockState();
+        BlockState carpetState = Blocks.LIGHT_BLUE_CARPET.defaultBlockState();
+        BlockState lightState = Blocks.SEA_LANTERN.defaultBlockState();
+
+        for (int x : new int[]{-4, 4}) {
+            for (int z : new int[]{-3, -1, 1, 3}) {
+                level.setBlock(corePos.offset(x, 1, z), seatState, 3);
+            }
+        }
+
+        for (int x : new int[]{-2, 2}) {
+            for (int z : new int[]{-3, 3}) {
+                level.setBlock(corePos.offset(x, 1, z), consoleState, 3);
+                level.setBlock(corePos.offset(x, 2, z), screenState, 3);
+            }
+        }
+
+        for (int z = -4; z <= 4; z++) {
+            if (z != 0) {
+                level.setBlock(corePos.offset(0, 1, z), carpetState, 3);
+            }
+        }
+
+        for (int x : new int[]{-3, 3}) {
+            for (int z : new int[]{-3, 3}) {
+                level.setBlock(corePos.offset(x, INTERIOR_HEIGHT + 1, z), lightState, 3);
+            }
+        }
     }
 
     private boolean isCorner(int x, int z) {

@@ -21,4 +21,5 @@ To launch a dedicated server:
 
 ## Blocks
 
-- `space_ship` - right-click to build a 12 x 12 ship and enter it. Right-click any hull block to exit. The ship is a walk-in structure; it does not fly.
+- `space_ship` - right-click to board and start a 20-second countdown. Up to 20 players inside are transported to the `jupiter_incident:space` dimension. Shift-right-click any hull block to leave the ship; right-click again inside to return to the Overworld spawn.
+- `spb` - the space-themed surface block used throughout the SPACE dimension.

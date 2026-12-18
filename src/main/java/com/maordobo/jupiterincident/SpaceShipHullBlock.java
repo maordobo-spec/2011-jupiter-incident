@@ -32,7 +32,7 @@ public final class SpaceShipHullBlock extends Block {
             if (candidateState.getBlock() instanceof SpaceShipBlock core
                     && candidateState.is(coreBlock)
                     && core.isBuilt(level, candidate)) {
-                core.toggleEntry(level, candidate, player);
+                core.interactWithShip(level, candidate, player);
                 return InteractionResult.SUCCESS;
             }
         }
